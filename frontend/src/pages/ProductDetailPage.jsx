@@ -4,10 +4,13 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   Heart, ShoppingBag, MessageSquare, ArrowLeft, Share2,
   Star, User, Calendar, Package, ChevronLeft, ChevronRight,
-  Edit, Trash2, CheckCircle, AlertCircle
+  Edit, Trash2, CheckCircle, AlertCircle, MapPin, Phone,
+  Banknote, ArrowRight, Home
 } from 'lucide-react'
 import { Button } from '../components/ui/button'
 import { Badge } from '../components/ui/badge'
+import { Input } from '../components/ui/input'
+import { Label } from '../components/ui/label'
 import { Avatar, AvatarFallback } from '../components/ui/avatar'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../components/ui/dialog'
 import { Textarea } from '../components/ui/textarea'
@@ -35,6 +38,8 @@ export default function ProductDetailPage() {
   const [ratingDialog, setRatingDialog] = useState(false)
   const [deleteDialog, setDeleteDialog] = useState(false)
   const [orderQty, setOrderQty] = useState(1)
+  const [checkoutStep, setCheckoutStep] = useState(1) // 1 = cart, 2 = shipping+payment
+  const [shipping, setShipping] = useState({ full_name: '', phone: '', street: '', city: '', governorate: '' })
   const [messageText, setMessageText] = useState('')
   const [ratingStars, setRatingStars] = useState(5)
   const [ratingComment, setRatingComment] = useState('')
@@ -69,12 +74,31 @@ export default function ProductDetailPage() {
     } catch { toast.error('Failed to update favorites') }
   }
 
+  const openCheckout = () => {
+    if (!user) { navigate('/login'); return }
+    setShipping({ full_name: user.full_name || '', phone: user.phone || '', street: '', city: '', governorate: '' })
+    setOrderQty(1)
+    setCheckoutStep(1)
+    setOrderDialog(true)
+  }
+
+  const shippingFull = `${shipping.full_name}, ${shipping.phone}, ${shipping.street}, ${shipping.city}, ${shipping.governorate}`
+
   const handleOrder = async () => {
-    if (!user) { toast.error('Please log in first'); return }
+    const { full_name, phone, street, city, governorate } = shipping
+    if (!full_name.trim() || !phone.trim() || !street.trim() || !city.trim() || !governorate.trim()) {
+      toast.error('Please fill in all shipping fields')
+      return
+    }
     setActionLoading(true)
     try {
-      await ordersApi.create({ product_id: Number(id), quantity: orderQty })
-      toast.success('Order placed successfully!')
+      await ordersApi.create({
+        product_id: Number(id),
+        quantity: orderQty,
+        shipping_address: shippingFull,
+        payment_method: 'cash_on_delivery',
+      })
+      toast.success('Order placed successfully! 🎉')
       setOrderDialog(false)
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to place order')
@@ -258,7 +282,7 @@ export default function ProductDetailPage() {
             ) : (
               <div className="space-y-3">
                 {product.status === 'active' && (
-                  <Button size="lg" variant="cyber" className="w-full gap-2" onClick={() => user ? setOrderDialog(true) : navigate('/login')}>
+                  <Button size="lg" variant="cyber" className="w-full gap-2" onClick={openCheckout}>
                     <ShoppingBag className="h-5 w-5" />
                     Buy Now
                   </Button>
@@ -325,37 +349,197 @@ export default function ProductDetailPage() {
         )}
       </div>
 
-      {/* Order Dialog */}
-      <Dialog open={orderDialog} onOpenChange={setOrderDialog}>
-        <DialogContent>
+      {/* Checkout Dialog */}
+      <Dialog open={orderDialog} onOpenChange={(open) => { setOrderDialog(open); if (!open) setCheckoutStep(1) }}>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Place Order</DialogTitle>
-            <DialogDescription>Confirm your order for {product.title}</DialogDescription>
+            <div className="flex items-center gap-3 mb-1">
+              {/* Step pills */}
+              {[1, 2].map((s) => (
+                <div key={s} className="flex items-center gap-2">
+                  <div className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                    s === checkoutStep ? 'bg-primary text-white shadow-glow' :
+                    s < checkoutStep ? 'bg-emerald-500 text-white' : 'bg-bg-elevated text-text-muted'
+                  }`}>
+                    {s < checkoutStep ? <CheckCircle className="h-4 w-4" /> : s}
+                  </div>
+                  <span className={`text-xs font-medium ${s === checkoutStep ? 'text-text-primary' : 'text-text-muted'}`}>
+                    {s === 1 ? 'Your Cart' : 'Checkout'}
+                  </span>
+                  {s < 2 && <div className="h-px w-6 bg-border" />}
+                </div>
+              ))}
+            </div>
+            <DialogTitle>{checkoutStep === 1 ? 'Your Cart' : 'Shipping & Payment'}</DialogTitle>
+            <DialogDescription>
+              {checkoutStep === 1 ? 'Review your item before checkout' : 'Enter your delivery details'}
+            </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4">
-            <div className="glass-card rounded-xl p-4 flex gap-3">
-              <img src={images[0]?.image_url || PLACEHOLDER} alt="" className="h-16 w-16 rounded-lg object-cover" onError={(e) => { e.target.src = PLACEHOLDER }} />
+
+          {/* ── STEP 1: Cart ── */}
+          {checkoutStep === 1 && (
+            <div className="space-y-5 pt-2">
+              {/* Product card */}
+              <div className="flex gap-4 p-4 rounded-2xl bg-bg-elevated border border-border">
+                <img
+                  src={images[0]?.image_url || PLACEHOLDER}
+                  alt={product.title}
+                  className="h-20 w-20 rounded-xl object-cover shrink-0"
+                  onError={(e) => { e.target.src = PLACEHOLDER }}
+                />
+                <div className="flex-1 min-w-0">
+                  <p className="font-display font-semibold text-text-primary text-sm leading-snug line-clamp-2">{product.title}</p>
+                  {product.category_name && <p className="text-xs text-text-muted mt-1">{product.category_name}</p>}
+                  <p className="text-lg font-bold gradient-text mt-2">{formatPrice(product.price)}</p>
+                </div>
+              </div>
+
+              {/* Quantity */}
               <div>
-                <p className="font-medium text-text-primary text-sm">{product.title}</p>
-                <p className="text-xl font-bold gradient-text mt-1">{formatPrice(product.price)}</p>
+                <label className="text-xs text-text-muted uppercase tracking-wider block mb-3 font-semibold">Quantity</label>
+                <div className="flex items-center gap-4">
+                  <button
+                    onClick={() => setOrderQty(Math.max(1, orderQty - 1))}
+                    className="h-10 w-10 rounded-xl border border-border text-text-secondary hover:text-text-primary hover:border-primary/60 transition-colors text-lg font-bold"
+                  >−</button>
+                  <span className="text-xl font-bold text-text-primary w-8 text-center">{orderQty}</span>
+                  <button
+                    onClick={() => setOrderQty(orderQty + 1)}
+                    className="h-10 w-10 rounded-xl border border-border text-text-secondary hover:text-text-primary hover:border-primary/60 transition-colors text-lg font-bold"
+                  >+</button>
+                  <span className="text-xs text-text-muted ml-1">× {formatPrice(product.price)} each</span>
+                </div>
+              </div>
+
+              {/* Total */}
+              <div className="flex items-center justify-between py-4 px-4 rounded-xl bg-primary/10 border border-primary/20">
+                <span className="text-sm font-semibold text-text-secondary">Order Total</span>
+                <span className="text-xl font-display font-bold gradient-text">{formatPrice(product.price * orderQty)}</span>
+              </div>
+
+              <Button size="lg" variant="cyber" className="w-full gap-2" onClick={() => setCheckoutStep(2)}>
+                Proceed to Checkout
+                <ArrowRight className="h-5 w-5" />
+              </Button>
+            </div>
+          )}
+
+          {/* ── STEP 2: Shipping + Payment ── */}
+          {checkoutStep === 2 && (
+            <div className="space-y-5 pt-2">
+              {/* Mini order summary */}
+              <div className="flex items-center gap-3 p-3 rounded-xl bg-bg-elevated border border-border">
+                <img
+                  src={images[0]?.image_url || PLACEHOLDER}
+                  alt=""
+                  className="h-12 w-12 rounded-lg object-cover shrink-0"
+                  onError={(e) => { e.target.src = PLACEHOLDER }}
+                />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-text-primary truncate">{product.title}</p>
+                  <p className="text-xs text-text-muted">Qty: {orderQty}</p>
+                </div>
+                <span className="font-bold gradient-text shrink-0">{formatPrice(product.price * orderQty)}</span>
+              </div>
+
+              {/* Shipping address */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-primary" />
+                  <h4 className="text-sm font-semibold text-text-primary">Shipping Address</h4>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="s-name" className="text-xs">Full Name <span className="text-red-400">*</span></Label>
+                    <Input
+                      id="s-name"
+                      placeholder="Ahmed Mohamed"
+                      value={shipping.full_name}
+                      onChange={(e) => setShipping({ ...shipping, full_name: e.target.value })}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="s-phone" className="text-xs">Phone <span className="text-red-400">*</span></Label>
+                    <Input
+                      id="s-phone"
+                      placeholder="01xxxxxxxxx"
+                      value={shipping.phone}
+                      onChange={(e) => setShipping({ ...shipping, phone: e.target.value })}
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="s-street" className="text-xs">Street Address <span className="text-red-400">*</span></Label>
+                  <Input
+                    id="s-street"
+                    placeholder="12 El-Tahrir St, Apt 4"
+                    value={shipping.street}
+                    onChange={(e) => setShipping({ ...shipping, street: e.target.value })}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="s-city" className="text-xs">City <span className="text-red-400">*</span></Label>
+                    <Input
+                      id="s-city"
+                      placeholder="Cairo"
+                      value={shipping.city}
+                      onChange={(e) => setShipping({ ...shipping, city: e.target.value })}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="s-gov" className="text-xs">Governorate <span className="text-red-400">*</span></Label>
+                    <Input
+                      id="s-gov"
+                      placeholder="Cairo"
+                      value={shipping.governorate}
+                      onChange={(e) => setShipping({ ...shipping, governorate: e.target.value })}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Payment method */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Banknote className="h-4 w-4 text-emerald-400" />
+                  <h4 className="text-sm font-semibold text-text-primary">Payment Method</h4>
+                </div>
+                <div className="flex items-center gap-4 p-4 rounded-xl border-2 border-emerald-500/50 bg-emerald-500/10">
+                  <div className="h-10 w-10 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0">
+                    <Banknote className="h-5 w-5 text-emerald-400" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-semibold text-text-primary text-sm">Cash on Delivery</p>
+                    <p className="text-xs text-text-muted">Pay when your order arrives</p>
+                  </div>
+                  <CheckCircle className="h-5 w-5 text-emerald-400 shrink-0" />
+                </div>
+              </div>
+
+              {/* Total */}
+              <div className="flex items-center justify-between py-4 px-4 rounded-xl bg-primary/10 border border-primary/20">
+                <span className="text-sm font-semibold text-text-secondary">Total to Pay on Delivery</span>
+                <span className="text-xl font-display font-bold gradient-text">{formatPrice(product.price * orderQty)}</span>
+              </div>
+
+              <div className="flex gap-3">
+                <Button variant="outline" className="gap-2" onClick={() => setCheckoutStep(1)}>
+                  <ArrowLeft className="h-4 w-4" />
+                  Back
+                </Button>
+                <Button size="lg" variant="cyber" className="flex-1 gap-2" onClick={handleOrder} disabled={actionLoading}>
+                  {actionLoading
+                    ? <><motion.div animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: 'linear' }} className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white" />Processing...</>
+                    : <><CheckCircle className="h-5 w-5" />Confirm Order</>
+                  }
+                </Button>
               </div>
             </div>
-            <div>
-              <label className="text-xs text-text-muted uppercase tracking-wider block mb-2">Quantity</label>
-              <div className="flex items-center gap-3">
-                <button onClick={() => setOrderQty(Math.max(1, orderQty - 1))} className="h-9 w-9 rounded-xl border border-border text-text-secondary hover:text-text-primary hover:border-border-bright transition-colors">−</button>
-                <span className="text-lg font-bold text-text-primary w-8 text-center">{orderQty}</span>
-                <button onClick={() => setOrderQty(orderQty + 1)} className="h-9 w-9 rounded-xl border border-border text-text-secondary hover:text-text-primary hover:border-border-bright transition-colors">+</button>
-              </div>
-            </div>
-            <div className="flex items-center justify-between text-sm font-semibold py-3 border-t border-border">
-              <span className="text-text-secondary">Total</span>
-              <span className="gradient-text text-lg">{formatPrice(product.price * orderQty)}</span>
-            </div>
-            <Button size="lg" variant="cyber" className="w-full gap-2" onClick={handleOrder} disabled={actionLoading}>
-              {actionLoading ? 'Processing...' : <><CheckCircle className="h-5 w-5" />Confirm Order</>}
-            </Button>
-          </div>
+          )}
         </DialogContent>
       </Dialog>
 

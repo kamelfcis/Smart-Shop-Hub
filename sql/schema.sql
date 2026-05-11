@@ -14,8 +14,13 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash VARCHAR(255) NOT NULL,
   full_name VARCHAR(255) NOT NULL,
   phone VARCHAR(50) NULL,
+  role ENUM('customer', 'artist') NOT NULL DEFAULT 'customer',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Add role column to existing installations that were created without it
+ALTER TABLE users
+  MODIFY COLUMN role ENUM('customer', 'artist') NOT NULL DEFAULT 'customer';
 
 -- 2) Categories (before products — products reference categories)
 CREATE TABLE IF NOT EXISTS categories (
@@ -97,8 +102,15 @@ CREATE TABLE IF NOT EXISTS orders (
   quantity INT NOT NULL DEFAULT 1,
   total_price DECIMAL(10, 2) NOT NULL,
   status VARCHAR(50) NOT NULL DEFAULT 'pending',
+  shipping_address TEXT NULL,
+  payment_method VARCHAR(50) NOT NULL DEFAULT 'cash_on_delivery',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_orders_buyer FOREIGN KEY (buyer_id) REFERENCES users(id) ON DELETE CASCADE,
   CONSTRAINT fk_orders_seller FOREIGN KEY (seller_id) REFERENCES users(id) ON DELETE CASCADE,
   CONSTRAINT fk_orders_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
 );
+
+-- Add shipping columns to existing orders tables
+ALTER TABLE orders
+  ADD COLUMN IF NOT EXISTS shipping_address TEXT NULL,
+  ADD COLUMN IF NOT EXISTS payment_method VARCHAR(50) NOT NULL DEFAULT 'cash_on_delivery';

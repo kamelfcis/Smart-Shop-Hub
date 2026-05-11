@@ -27,9 +27,12 @@ export default function LoginPage() {
       const user = await login(form.email, form.password)
       toast.success('Welcome back!')
 
-      // Redirect based on role
-      const redirectPath = location.state?.from?.pathname ||
-                          (user?.role === 'artist' ? '/dashboard' : '/')
+      const isArtist = user?.role === 'artist'
+      const from = location.state?.from?.pathname
+
+      // Never send a non-artist to an artist-only page
+      const safeFrom = from && !(from.startsWith('/dashboard') && !isArtist) ? from : null
+      const redirectPath = safeFrom || (isArtist ? '/dashboard' : '/')
       navigate(redirectPath, { replace: true })
     } catch (err) {
       toast.error(err.response?.data?.message || 'Invalid credentials')

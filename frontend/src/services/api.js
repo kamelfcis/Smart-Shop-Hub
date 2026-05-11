@@ -80,6 +80,7 @@ export const favoritesApi = {
 export const ordersApi = {
   getMyOrders: () => api.get('/orders'),
   getMySalesOrders: () => api.get('/orders/sales'),
+  getAnalytics: () => api.get('/orders/analytics'),
   create: (data) => api.post('/orders', data),
   updateStatus: (orderId, status) => api.put(`/orders/${orderId}/status`, { status }),
 }

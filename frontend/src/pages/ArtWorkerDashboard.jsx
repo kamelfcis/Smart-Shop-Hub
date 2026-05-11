@@ -55,7 +55,7 @@ function StatCard({ icon: Icon, label, value, sub, color }) {
 }
 
 // ────────── OVERVIEW TAB ──────────
-function OverviewTab({ stats }) {
+function OverviewTab({ stats, analytics, orders }) {
   return (
     <div className="space-y-8">
       {/* Stats Grid */}
@@ -99,25 +99,29 @@ function OverviewTab({ stats }) {
             Sales Trend
           </h3>
           <div className="space-y-4">
-            {['Week 1', 'Week 2', 'Week 3', 'Week 4'].map((week, i) => {
-              const height = Math.floor(Math.random() * 100) + 20
-              return (
+            {(() => {
+              const weeks = analytics?.salesByWeek || []
+              const maxSales = Math.max(...weeks.map(w => w.sales), 1)
+              return weeks.map((week, i) => (
                 <div key={i} className="space-y-1">
                   <div className="flex justify-between text-sm">
-                    <span className="text-text-secondary">{week}</span>
-                    <span className="text-text-primary font-semibold">{Math.floor(Math.random() * 50 + 10)} sales</span>
+                    <span className="text-text-secondary">{week.label}</span>
+                    <span className="text-text-primary font-semibold">{week.sales} sales</span>
                   </div>
                   <div className="h-2 bg-bg-elevated rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
-                      animate={{ width: `${height}%` }}
+                      animate={{ width: `${Math.round((week.sales / maxSales) * 100)}%` }}
                       transition={{ duration: 1, delay: i * 0.1 }}
                       className="h-full bg-gradient-to-r from-primary to-violet rounded-full"
                     />
                   </div>
                 </div>
-              )
-            })}
+              ))
+            })()}
+            {(!analytics?.salesByWeek || analytics.salesByWeek.every(w => w.sales === 0)) && (
+              <p className="text-text-muted text-sm text-center py-4">No sales in the last 4 weeks</p>
+            )}
           </div>
         </motion.div>
 
@@ -128,27 +132,29 @@ function OverviewTab({ stats }) {
             Revenue By Category
           </h3>
           <div className="space-y-4">
-            {[
-              { name: 'Paintings', value: 4500, percent: 45 },
-              { name: 'Digital Art', value: 2800, percent: 28 },
-              { name: 'Sculptures', value: 1500, percent: 15 },
-              { name: 'Other', value: 1200, percent: 12 },
-            ].map((cat, i) => (
-              <div key={i} className="space-y-1">
-                <div className="flex justify-between text-sm">
-                  <span className="text-text-secondary">{cat.name}</span>
-                  <span className="text-emerald-400 font-semibold">{formatPrice(cat.value)}</span>
+            {(() => {
+              const cats = analytics?.revenueByCategory || []
+              const totalRev = cats.reduce((s, c) => s + c.revenue, 0) || 1
+              return cats.map((cat, i) => (
+                <div key={i} className="space-y-1">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-text-secondary">{cat.name}</span>
+                    <span className="text-emerald-400 font-semibold">{formatPrice(cat.revenue)}</span>
+                  </div>
+                  <div className="h-2 bg-bg-elevated rounded-full overflow-hidden">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${Math.round((cat.revenue / totalRev) * 100)}%` }}
+                      transition={{ duration: 1, delay: i * 0.1 }}
+                      className="h-full bg-gradient-to-r from-emerald-500 to-cyan rounded-full"
+                    />
+                  </div>
                 </div>
-                <div className="h-2 bg-bg-elevated rounded-full overflow-hidden">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${cat.percent}%` }}
-                    transition={{ duration: 1, delay: i * 0.1 }}
-                    className="h-full bg-gradient-to-r from-emerald-500 to-cyan rounded-full"
-                  />
-                </div>
-              </div>
-            ))}
+              ))
+            })()}
+            {(!analytics?.revenueByCategory || analytics.revenueByCategory.length === 0) && (
+              <p className="text-text-muted text-sm text-center py-4">No sales data yet</p>
+            )}
           </div>
         </motion.div>
       </div>
@@ -156,23 +162,33 @@ function OverviewTab({ stats }) {
       {/* Recent Activity */}
       <motion.div className="glass-card rounded-2xl p-6 border border-violet/20">
         <h3 className="font-display font-semibold text-text-primary mb-6">Recent Activity</h3>
-        <div className="space-y-4">
-          {[
-            { type: 'sale', msg: 'New order for Abstract Sunset', time: '2 hours ago', icon: ShoppingCart },
-            { type: 'view', msg: '15 new views on Digital Art Collection', time: '4 hours ago', icon: Eye },
-            { type: 'message', msg: 'Customer inquiry about Sculptures', time: '1 day ago', icon: MessageSquare },
-          ].map((activity, i) => (
-            <div key={i} className="flex items-center gap-4 p-3 rounded-xl hover:bg-bg-elevated transition-colors">
-              <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                <activity.icon className="h-5 w-5 text-primary" />
-              </div>
-              <div className="flex-1">
-                <p className="text-text-primary text-sm font-medium">{activity.msg}</p>
-                <p className="text-text-muted text-xs">{activity.time}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+        {orders.length === 0 ? (
+          <p className="text-text-muted text-sm text-center py-4">No recent activity yet</p>
+        ) : (
+          <div className="space-y-4">
+            {orders.slice(0, 5).map((order, i) => {
+              const statusConfig = ORDER_STATUS.find(s => s.value === order.status)
+              return (
+                <div key={order.id} className="flex items-center gap-4 p-3 rounded-xl hover:bg-bg-elevated transition-colors">
+                  <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                    <ShoppingCart className="h-5 w-5 text-primary" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-text-primary text-sm font-medium truncate">
+                      Order #{order.id} — {order.product_title || 'Unknown Product'}
+                    </p>
+                    <p className="text-text-muted text-xs">
+                      {formatDate(order.created_at)} • {formatPrice(order.total_price)}
+                    </p>
+                  </div>
+                  <Badge className={`shrink-0 ${statusConfig?.color}`}>
+                    {statusConfig?.label ?? order.status}
+                  </Badge>
+                </div>
+              )
+            })}
+          </div>
+        )}
       </motion.div>
     </div>
   )
@@ -523,32 +539,35 @@ function OrdersTab({ orders, onStatusChange }) {
 }
 
 // ────────── ANALYTICS TAB ──────────
-function AnalyticsTab({ stats, orders }) {
-  const topProducts = stats.topProducts || [
-    { name: 'Abstract Sunset', sales: 12, revenue: 102000 },
-    { name: 'Digital Dreams', sales: 8, revenue: 9600 },
-    { name: 'Marble Torso', sales: 5, revenue: 60000 },
-  ]
+function AnalyticsTab({ stats, orders, analytics }) {
+  const topProducts = analytics?.topProducts || []
+  const maxSales = Math.max(...topProducts.map(p => p.sales), 1)
+  const avgOrderValue = analytics?.avgOrderValue ?? 0
+  const avgRating = analytics?.avgRating ?? '—'
+  const totalRatings = analytics?.totalRatings ?? 0
+  const conversionRate = stats.totalViews > 0
+    ? ((orders.length / stats.totalViews) * 100).toFixed(1)
+    : '0.0'
 
   return (
     <div className="space-y-8">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div className="glass-card rounded-2xl p-6 border border-primary/20">
           <p className="text-text-muted text-sm font-medium mb-2">Conversion Rate</p>
-          <div className="font-display font-bold text-3xl text-primary mb-2">8.5%</div>
-          <p className="text-xs text-emerald-400">↑ 2.3% from last month</p>
+          <div className="font-display font-bold text-3xl text-primary mb-2">{conversionRate}%</div>
+          <p className="text-xs text-text-secondary">Orders ÷ total favorites</p>
         </div>
 
         <div className="glass-card rounded-2xl p-6 border border-cyan/20">
           <p className="text-text-muted text-sm font-medium mb-2">Avg Order Value</p>
-          <div className="font-display font-bold text-3xl text-cyan mb-2">{formatPrice(3500)}</div>
-          <p className="text-xs text-cyan/70">↑ {formatPrice(200)} increase</p>
+          <div className="font-display font-bold text-3xl text-cyan mb-2">{formatPrice(avgOrderValue)}</div>
+          <p className="text-xs text-cyan/70">Across all your sales</p>
         </div>
 
         <div className="glass-card rounded-2xl p-6 border border-violet/20">
           <p className="text-text-muted text-sm font-medium mb-2">Customer Satisfaction</p>
-          <div className="font-display font-bold text-3xl text-violet mb-2">4.8/5</div>
-          <p className="text-xs text-violet/70">Based on 12 reviews</p>
+          <div className="font-display font-bold text-3xl text-violet mb-2">{avgRating}/5</div>
+          <p className="text-xs text-violet/70">Based on {totalRatings} {totalRatings === 1 ? 'review' : 'reviews'}</p>
         </div>
       </div>
 
@@ -557,36 +576,43 @@ function AnalyticsTab({ stats, orders }) {
           <TrendingUp className="h-5 w-5 text-primary" />
           Top Performing Artworks
         </h3>
-        <div className="space-y-4">
-          {topProducts.map((product, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: i * 0.1 }}
-              className="p-4 rounded-xl bg-bg-elevated/50 hover:bg-bg-elevated transition-colors"
-            >
-              <div className="flex items-end justify-between mb-3">
-                <div>
-                  <p className="font-display font-semibold text-text-primary">{i + 1}. {product.name}</p>
-                  <p className="text-sm text-text-muted">{product.sales} sales • {formatPrice(product.revenue)}</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-xs text-text-muted">Performance</p>
-                  <p className="font-display font-bold text-primary">{Math.round(i === 0 ? 100 : 85 - i * 15)}%</p>
-                </div>
-              </div>
-              <div className="h-2 bg-bg-elevated rounded-full overflow-hidden">
+        {topProducts.length === 0 ? (
+          <p className="text-text-muted text-sm text-center py-4">No sales data yet</p>
+        ) : (
+          <div className="space-y-4">
+            {topProducts.map((product, i) => {
+              const percent = Math.round((product.sales / maxSales) * 100)
+              return (
                 <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: `${i === 0 ? 100 : 85 - i * 15}%` }}
-                  transition={{ duration: 1, delay: i * 0.1 + 0.3 }}
-                  className="h-full bg-gradient-to-r from-primary to-violet rounded-full"
-                />
-              </div>
-            </motion.div>
-          ))}
-        </div>
+                  key={i}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: i * 0.1 }}
+                  className="p-4 rounded-xl bg-bg-elevated/50 hover:bg-bg-elevated transition-colors"
+                >
+                  <div className="flex items-end justify-between mb-3">
+                    <div>
+                      <p className="font-display font-semibold text-text-primary">{i + 1}. {product.name}</p>
+                      <p className="text-sm text-text-muted">{product.sales} sales • {formatPrice(product.revenue)}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs text-text-muted">Performance</p>
+                      <p className="font-display font-bold text-primary">{percent}%</p>
+                    </div>
+                  </div>
+                  <div className="h-2 bg-bg-elevated rounded-full overflow-hidden">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${percent}%` }}
+                      transition={{ duration: 1, delay: i * 0.1 + 0.3 }}
+                      className="h-full bg-gradient-to-r from-primary to-violet rounded-full"
+                    />
+                  </div>
+                </motion.div>
+              )
+            })}
+          </div>
+        )}
       </motion.div>
     </div>
   )
@@ -600,15 +626,17 @@ export default function ArtWorkerDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [products, setProducts] = useState([])
   const [orders, setOrders] = useState([])
+  const [analytics, setAnalytics] = useState(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const loadData = async () => {
       setLoading(true)
       try {
-        const [productsRes, ordersRes] = await Promise.all([
+        const [productsRes, ordersRes, analyticsRes] = await Promise.all([
           productsApi.getAll(),
           ordersApi.getMySalesOrders(),
+          ordersApi.getAnalytics(),
         ])
 
         const myProducts = productsRes.data.data?.filter(p => p.seller_id === user?.id) || []
@@ -616,6 +644,8 @@ export default function ArtWorkerDashboard() {
 
         const mySalesOrders = ordersRes.data.data || []
         setOrders(mySalesOrders)
+
+        setAnalytics(analyticsRes.data.data || null)
       } catch (err) {
         toast.error('Failed to load dashboard data')
       } finally {
@@ -629,12 +659,12 @@ export default function ArtWorkerDashboard() {
   const stats = useMemo(() => ({
     totalProducts: products.length,
     activeProducts: products.filter(p => p.status === 'active').length,
-    totalRevenue: orders.reduce((sum, o) => sum + (o.total_amount || 0), 0),
+    totalRevenue: orders.reduce((sum, o) => sum + Number(o.total_price || 0), 0),
     totalSales: orders.length,
     pendingOrders: orders.filter(o => o.status === 'pending').length,
-    totalViews: Math.floor(Math.random() * 500 + 100),
-    topProducts: products.slice(0, 3),
-  }), [products, orders])
+    totalViews: analytics?.totalViews ?? 0,
+    topProducts: analytics?.topProducts || [],
+  }), [products, orders, analytics])
 
   const handleStatusChange = async (orderId, newStatus) => {
     try {
@@ -776,10 +806,10 @@ export default function ArtWorkerDashboard() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.2 }}
           >
-            {activeTab === 'overview' && <OverviewTab stats={stats} />}
+            {activeTab === 'overview' && <OverviewTab stats={stats} analytics={analytics} orders={orders} />}
             {activeTab === 'products' && <ProductsTab products={products} onDelete={handleDeleteProduct} />}
             {activeTab === 'orders' && <OrdersTab orders={orders} onStatusChange={handleStatusChange} />}
-            {activeTab === 'analytics' && <AnalyticsTab stats={stats} orders={orders} />}
+            {activeTab === 'analytics' && <AnalyticsTab stats={stats} orders={orders} analytics={analytics} />}
           </motion.div>
         </div>
       </main>

@@ -80,7 +80,7 @@ async function getMySalesOrders(req, res) {
 async function create(req, res) {
   try {
     const buyer_id = req.user.id;
-    const { product_id, quantity } = req.body;
+    const { product_id, quantity, shipping_address, payment_method } = req.body;
 
     if (!product_id) {
       return res.status(400).json({
@@ -89,8 +89,16 @@ async function create(req, res) {
       });
     }
 
+    if (!shipping_address || !shipping_address.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Shipping address is required",
+      });
+    }
+
     const pid = Number(product_id);
     const qty = quantity == null ? 1 : Number(quantity);
+    const paymentMethod = payment_method || "cash_on_delivery";
 
     if (!pid || !Number.isInteger(qty) || qty < 1) {
       return res.status(400).json({
@@ -131,9 +139,9 @@ async function create(req, res) {
     const total_price = Math.round(unit * qty * 100) / 100;
 
     const [result] = await db.execute(
-      `INSERT INTO orders (buyer_id, seller_id, product_id, quantity, total_price, status)
-       VALUES (?, ?, ?, ?, ?, 'pending')`,
-      [buyer_id, product.seller_id, pid, qty, total_price]
+      `INSERT INTO orders (buyer_id, seller_id, product_id, quantity, total_price, status, shipping_address, payment_method)
+       VALUES (?, ?, ?, ?, ?, 'pending', ?, ?)`,
+      [buyer_id, product.seller_id, pid, qty, total_price, shipping_address.trim(), paymentMethod]
     );
 
     const [orderRows] = await db.execute(`SELECT * FROM orders WHERE id = ?`, [
@@ -237,4 +245,105 @@ async function updateStatus(req, res) {
   }
 }
 
-module.exports = { create, getMyOrders, getMySalesOrders, updateStatus };
+async function getAnalytics(req, res) {
+  try {
+    const seller_id = req.user.id;
+
+    // Weekly sales trend — last 4 weeks (week 0 = current, week 3 = oldest)
+    const [weeklyRows] = await db.execute(
+      `SELECT
+         FLOOR(DATEDIFF(NOW(), created_at) / 7) AS week_ago,
+         COUNT(*)                                AS sales,
+         COALESCE(SUM(total_price), 0)           AS revenue
+       FROM orders
+       WHERE seller_id = ?
+         AND created_at >= DATE_SUB(NOW(), INTERVAL 28 DAY)
+       GROUP BY week_ago
+       ORDER BY week_ago DESC`,
+      [seller_id]
+    );
+
+    // Build a complete 4-week array (fill gaps with 0)
+    const weekMap = {};
+    weeklyRows.forEach((r) => { weekMap[r.week_ago] = r; });
+    const salesByWeek = [3, 2, 1, 0].map((weekAgo, idx) => ({
+      label: `Week ${idx + 1}`,
+      sales: weekMap[weekAgo]?.sales || 0,
+      revenue: Number(weekMap[weekAgo]?.revenue || 0),
+    }));
+
+    // Revenue by category
+    const [catRows] = await db.execute(
+      `SELECT
+         COALESCE(c.name, 'Uncategorized') AS name,
+         COUNT(*)                           AS sales,
+         COALESCE(SUM(o.total_price), 0)   AS revenue
+       FROM orders o
+       JOIN products p    ON p.id = o.product_id
+       LEFT JOIN categories c ON c.id = p.category_id
+       WHERE o.seller_id = ?
+       GROUP BY c.id, c.name
+       ORDER BY revenue DESC`,
+      [seller_id]
+    );
+
+    // Total favorites on seller's products (used as "total views" proxy)
+    const [[{ total_favorites }]] = await db.execute(
+      `SELECT COUNT(*) AS total_favorites
+       FROM favorites f
+       JOIN products p ON p.id = f.product_id
+       WHERE p.seller_id = ?`,
+      [seller_id]
+    );
+
+    // Average order value
+    const [[{ avg_order_value }]] = await db.execute(
+      `SELECT COALESCE(AVG(total_price), 0) AS avg_order_value
+       FROM orders WHERE seller_id = ?`,
+      [seller_id]
+    );
+
+    // Top products by sales count
+    const [topRows] = await db.execute(
+      `SELECT
+         p.title                          AS name,
+         COUNT(*)                         AS sales,
+         COALESCE(SUM(o.total_price), 0) AS revenue
+       FROM orders o
+       JOIN products p ON p.id = o.product_id
+       WHERE o.seller_id = ?
+       GROUP BY p.id, p.title
+       ORDER BY sales DESC
+       LIMIT 5`,
+      [seller_id]
+    );
+
+    // Seller ratings summary
+    const [[ratingRow]] = await db.execute(
+      `SELECT
+         COALESCE(AVG(stars), 0) AS avg_stars,
+         COUNT(*)                AS total_ratings
+       FROM ratings
+       WHERE rated_user_id = ?`,
+      [seller_id]
+    );
+
+    return res.json({
+      success: true,
+      data: {
+        salesByWeek,
+        revenueByCategory: catRows.map((r) => ({ ...r, revenue: Number(r.revenue) })),
+        totalViews: Number(total_favorites),
+        avgOrderValue: Number(avg_order_value),
+        topProducts: topRows.map((r) => ({ ...r, revenue: Number(r.revenue) })),
+        avgRating: Number(ratingRow.avg_stars).toFixed(1),
+        totalRatings: ratingRow.total_ratings,
+      },
+    });
+  } catch (err) {
+    console.error("getAnalytics error:", err);
+    return res.status(500).json({ success: false, message: "Server error" });
+  }
+}
+
+module.exports = { create, getMyOrders, getMySalesOrders, updateStatus, getAnalytics };
