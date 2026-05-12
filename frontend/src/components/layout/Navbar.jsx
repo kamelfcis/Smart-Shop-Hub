@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   ShoppingBag, Menu, X, User, Heart, MessageSquare,
@@ -12,7 +12,7 @@ import { getInitials } from '../../lib/utils'
 import { isAdmin } from '../../lib/config'
 
 const navLinks = [
-  { label: 'Home', scrollTop: true },
+  { label: 'Home', to: '/' },
   { label: 'Browse', to: '/products' },
   { label: 'Categories', to: '/categories' },
   { label: 'About', id: 'about' },
@@ -21,7 +21,17 @@ const navLinks = [
 export default function Navbar() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [scrolled, setScrolled] = useState(false)
+
+  const handleHome = (closeMobile = false) => {
+    if (location.pathname === '/') {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    } else {
+      navigate('/')
+    }
+    if (closeMobile) setMobileOpen(false)
+  }
   const [mobileOpen, setMobileOpen] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
 
@@ -64,11 +74,15 @@ export default function Navbar() {
           {/* Desktop Nav */}
           <nav className="hidden md:flex items-center gap-1">
             {navLinks.map((link) =>
-              link.scrollTop ? (
+              link.to === '/' ? (
                 <button
                   key="home"
-                  onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                  className="px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 text-text-secondary hover:text-text-primary hover:bg-bg-elevated"
+                  onClick={() => handleHome()}
+                  className={`px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
+                    location.pathname === '/'
+                      ? 'text-primary bg-primary/10'
+                      : 'text-text-secondary hover:text-text-primary hover:bg-bg-elevated'
+                  }`}
                 >
                   {link.label}
                 </button>
@@ -225,14 +239,15 @@ export default function Navbar() {
           >
             <div className="px-4 py-4 space-y-1">
               {navLinks.map((link) =>
-                link.scrollTop ? (
+                link.to === '/' ? (
                   <button
                     key="home"
-                    onClick={() => {
-                      window.scrollTo({ top: 0, behavior: 'smooth' })
-                      setMobileOpen(false)
-                    }}
-                    className="w-full flex items-center px-4 py-2.5 rounded-xl text-sm font-medium transition-colors text-text-secondary hover:text-text-primary hover:bg-bg-elevated"
+                    onClick={() => handleHome(true)}
+                    className={`w-full flex items-center px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                      location.pathname === '/'
+                        ? 'text-primary bg-primary/10'
+                        : 'text-text-secondary hover:text-text-primary hover:bg-bg-elevated'
+                    }`}
                   >
                     {link.label}
                   </button>

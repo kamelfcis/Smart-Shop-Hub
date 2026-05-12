@@ -8,73 +8,15 @@ import ProductCard from '../shared/ProductCard'
 import LoadingSpinner from '../shared/LoadingSpinner'
 import { productsApi } from '../../services/api'
 
-const DEMO_PRODUCTS = [
-  {
-    id: 1,
-    title: 'MacBook Pro 2020 - Excellent Condition',
-    description: 'Barely used, comes with original charger and box.',
-    price: 899.99,
-    status: 'active',
-    seller_name: 'Alex Johnson',
-    category_name: 'Electronics',
-    created_at: new Date(Date.now() - 86400000).toISOString(),
-    images: [{ id: 1, image_url: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=400&q=70' }],
-  },
-  {
-    id: 2,
-    title: 'Calculus Early Transcendentals 8th Ed',
-    description: 'James Stewart. Slight highlights, otherwise perfect.',
-    price: 45.00,
-    status: 'active',
-    seller_name: 'Sarah M.',
-    category_name: 'Textbooks',
-    created_at: new Date(Date.now() - 172800000).toISOString(),
-    images: [{ id: 2, image_url: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=70' }],
-  },
-  {
-    id: 3,
-    title: 'IKEA Study Desk - White',
-    description: 'Assembly required. Great condition, moving out.',
-    price: 80.00,
-    status: 'active',
-    seller_name: 'Mike T.',
-    category_name: 'Furniture',
-    created_at: new Date(Date.now() - 259200000).toISOString(),
-    images: [{ id: 3, image_url: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=400&q=70' }],
-  },
-  {
-    id: 4,
-    title: 'Sony WH-1000XM4 Headphones',
-    description: 'Noise cancelling, 6 months old. Selling because I upgraded.',
-    price: 220.00,
-    status: 'active',
-    seller_name: 'Priya K.',
-    category_name: 'Electronics',
-    created_at: new Date(Date.now() - 345600000).toISOString(),
-    images: [{ id: 4, image_url: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=400&q=70' }],
-  },
-  {
-    id: 5,
-    title: 'Organic Chemistry Textbook',
-    description: 'McMurry, 9th edition. Perfect condition.',
-    price: 55.00,
-    status: 'active',
-    seller_name: 'Chris L.',
-    category_name: 'Textbooks',
-    created_at: new Date(Date.now() - 432000000).toISOString(),
-    images: [{ id: 5, image_url: 'https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=400&q=70' }],
-  },
-]
-
 export default function FeaturedProducts() {
-  const [products, setProducts] = useState(DEMO_PRODUCTS)
+  const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     productsApi.getAll()
       .then((res) => {
-        const items = res.data.data
-        if (items?.length > 0) setProducts(items.slice(0, 8))
+        const items = res.data.data || []
+        setProducts(items.filter(p => p.status === 'active').slice(0, 8))
       })
       .catch(() => {})
       .finally(() => setLoading(false))
@@ -125,7 +67,14 @@ export default function FeaturedProducts() {
         {/* Products slider */}
         {loading ? (
           <div className="flex justify-center py-16">
-            <LoadingSpinner size="lg" text="Loading listings..." />
+            <LoadingSpinner size="lg" text="Loading artworks..." />
+          </div>
+        ) : products.length === 0 ? (
+          <div className="text-center py-16">
+            <p className="text-text-muted text-sm">No artworks listed yet. Be the first to list yours!</p>
+            <Link to="/signup" className="inline-flex items-center gap-2 mt-4 text-sm text-primary font-medium hover:text-primary-light transition-colors">
+              Start selling <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
         ) : (
           <Swiper

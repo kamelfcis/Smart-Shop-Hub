@@ -85,4 +85,9 @@ export const ordersApi = {
   updateStatus: (orderId, status) => api.put(`/orders/${orderId}/status`, { status }),
 }
 
+// Stats (public)
+export const statsApi = {
+  get: () => api.get('/stats'),
+}
+
 export default api

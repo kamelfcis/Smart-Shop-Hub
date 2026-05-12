@@ -1,6 +1,7 @@
 import { motion, useInView } from 'framer-motion'
 import { useRef, useEffect, useState } from 'react'
-import { ShoppingBag, Users, Star, Zap } from 'lucide-react'
+import { ShoppingBag, Users, Star, Palette } from 'lucide-react'
+import { statsApi } from '../../services/api'
 
 function CountUp({ end, duration = 2 }) {
   const [count, setCount] = useState(0)
@@ -8,7 +9,7 @@ function CountUp({ end, duration = 2 }) {
   const inView = useInView(ref, { once: true })
 
   useEffect(() => {
-    if (!inView) return
+    if (!inView || end === 0) return
     let start = 0
     const step = end / (duration * 60)
     const timer = setInterval(() => {
@@ -22,14 +23,46 @@ function CountUp({ end, duration = 2 }) {
   return <span ref={ref}>{count.toLocaleString()}</span>
 }
 
-const stats = [
-  { icon: ShoppingBag, value: 500, suffix: '+', label: 'Products Listed', color: 'from-primary-dark to-primary' },
-  { icon: Users, value: 1200, suffix: '+', label: 'Active Students', color: 'from-cyan to-primary' },
-  { icon: Star, value: 98, suffix: '%', label: 'Satisfaction Rate', color: 'from-violet to-primary' },
-  { icon: Zap, value: 24, suffix: '/7', label: 'Always Available', color: 'from-pink-500 to-violet' },
-]
-
 export default function StatsSection() {
+  const [stats, setStats] = useState(null)
+
+  useEffect(() => {
+    statsApi.get()
+      .then((res) => setStats(res.data.data))
+      .catch(() => {})
+  }, [])
+
+  const items = [
+    {
+      icon: ShoppingBag,
+      value: stats?.total_products ?? 0,
+      suffix: '+',
+      label: 'Artworks Listed',
+      color: 'from-primary-dark to-primary',
+    },
+    {
+      icon: Palette,
+      value: stats?.total_artists ?? 0,
+      suffix: '+',
+      label: 'Active Artists',
+      color: 'from-cyan to-primary',
+    },
+    {
+      icon: Users,
+      value: stats?.total_customers ?? 0,
+      suffix: '+',
+      label: 'Art Collectors',
+      color: 'from-violet to-primary',
+    },
+    {
+      icon: Star,
+      value: stats?.total_ratings ?? 0,
+      suffix: '+',
+      label: 'Customer Reviews',
+      color: 'from-pink-500 to-violet',
+    },
+  ]
+
   return (
     <section className="py-20 relative overflow-hidden">
       <div className="absolute inset-0 grid-bg opacity-40" />
@@ -38,7 +71,7 @@ export default function StatsSection() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-          {stats.map(({ icon: Icon, value, suffix, label, color }, i) => (
+          {items.map(({ icon: Icon, value, suffix, label, color }, i) => (
             <motion.div
               key={i}
               initial={{ opacity: 0, y: 30 }}

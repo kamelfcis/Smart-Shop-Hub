@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import {
   ShoppingBag, ArrowRight, Package, Clock, CheckCircle,
-  User, ExternalLink, RefreshCw, TrendingUp
+  User, ExternalLink, RefreshCw, TrendingUp, Truck, AlertCircle, X
 } from 'lucide-react'
 import { Button } from '../components/ui/button'
 import { Badge } from '../components/ui/badge'
@@ -17,14 +17,22 @@ import toast from 'react-hot-toast'
 const PLACEHOLDER = 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=80&q=60'
 
 const statusConfig = {
-  pending:   { variant: 'warning',     label: 'Pending',    icon: Clock },
-  confirmed: { variant: 'cyan',        label: 'Confirmed',  icon: CheckCircle },
-  completed: { variant: 'success',     label: 'Completed',  icon: CheckCircle },
-  cancelled: { variant: 'destructive', label: 'Cancelled',  icon: Package },
+  pending:    { variant: 'warning',     label: 'Pending',    icon: Clock,         color: 'text-yellow-400' },
+  processing: { variant: 'secondary',   label: 'Processing', icon: AlertCircle,   color: 'text-blue-400'   },
+  shipped:    { variant: 'active',      label: 'Shipped',    icon: Truck,         color: 'text-violet-400' },
+  delivered:  { variant: 'success',     label: 'Delivered',  icon: CheckCircle,   color: 'text-emerald-400'},
+  confirmed:  { variant: 'active',      label: 'Confirmed',  icon: CheckCircle,   color: 'text-cyan-400'   },
+  completed:  { variant: 'success',     label: 'Completed',  icon: CheckCircle,   color: 'text-emerald-400'},
+  cancelled:  { variant: 'destructive', label: 'Cancelled',  icon: X,             color: 'text-red-400'    },
 }
 
 function OrderCard({ order, index }) {
-  const cfg = statusConfig[order.status] || statusConfig.pending
+  const cfg = statusConfig[order.status] ?? {
+    variant: 'secondary',
+    label: order.status,
+    icon: Package,
+    color: 'text-text-muted',
+  }
   const Icon = cfg.icon
 
   return (
@@ -140,8 +148,8 @@ export default function OrdersPage() {
   }, [])
 
   // Summary stats
-  const totalSpent = orders.reduce((s, o) => s + Number(o.total_price), 0)
-  const pending    = orders.filter((o) => o.status === 'pending').length
+  const totalSpent  = orders.reduce((s, o) => s + Number(o.total_price), 0)
+  const inProgress  = orders.filter((o) => ['pending', 'processing', 'shipped'].includes(o.status)).length
 
   return (
     <div className="min-h-screen pt-16 pb-20">
@@ -212,14 +220,14 @@ export default function OrdersPage() {
                 </div>
               </div>
 
-              {pending > 0 && (
+              {inProgress > 0 && (
                 <div className="glass rounded-xl px-4 py-3 flex items-center gap-3">
                   <div className="h-8 w-8 rounded-lg bg-amber-500/15 flex items-center justify-center">
-                    <Clock className="h-4 w-4 text-amber-400" />
+                    <Truck className="h-4 w-4 text-amber-400" />
                   </div>
                   <div>
-                    <div className="text-lg font-bold text-amber-400">{pending}</div>
-                    <div className="text-xs text-text-muted">Pending</div>
+                    <div className="text-lg font-bold text-amber-400">{inProgress}</div>
+                    <div className="text-xs text-text-muted">In Progress</div>
                   </div>
                 </div>
               )}
