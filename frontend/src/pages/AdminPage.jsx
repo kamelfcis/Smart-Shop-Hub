@@ -734,7 +734,7 @@ export default function AdminPage() {
               <Sparkles className="h-6 w-6 text-white" />
             </div>
             <div>
-              <h1 className="font-display font-bold text-3xl text-text-primary">YADAWY Admin</h1>
+              <h1 className="font-display font-bold text-3xl text-text-primary">Smart Shop Hub Admin</h1>
               <p className="text-text-muted text-sm">Manage your marketplace</p>
             </div>
           </div>

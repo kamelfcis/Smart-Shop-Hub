@@ -64,7 +64,7 @@ export default function LoginPage() {
             <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-primary-dark to-violet shadow-glow flex items-center justify-center">
               <Sparkles className="h-5 w-5 text-white" />
             </div>
-            <span className="font-display font-bold text-xl gradient-text">YADAWY</span>
+            <span className="font-display font-bold text-xl gradient-text">Smart Shop Hub</span>
           </Link>
 
           {/* Main content */}
@@ -83,7 +83,7 @@ export default function LoginPage() {
               transition={{ delay: 0.4 }}
               className="text-white/70 text-lg"
             >
-              Thousands of artists and collectors are creating amazing experiences on YADAWY. Log in to continue.
+              Thousands of artists and collectors are creating amazing experiences on Smart Shop Hub. Log in to continue.
             </motion.p>
 
             {/* Features */}
@@ -110,7 +110,7 @@ export default function LoginPage() {
           {/* Bottom decoration */}
           <div className="flex items-center gap-3">
             <div className="h-px flex-1 bg-white/10" />
-            <span className="text-white/40 text-xs">YADAWY © 2025</span>
+            <span className="text-white/40 text-xs">Smart Shop Hub © 2025</span>
           </div>
         </div>
       </motion.div>
@@ -139,7 +139,7 @@ export default function LoginPage() {
             <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-primary-dark to-violet shadow-glow flex items-center justify-center">
               <Sparkles className="h-4 w-4 text-white" />
             </div>
-            <span className="font-display font-bold text-lg gradient-text">YADAWY</span>
+            <span className="font-display font-bold text-lg gradient-text">Smart Shop Hub</span>
           </div>
 
           <div className="mb-8">

@@ -3,7 +3,7 @@ import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   ShoppingBag, Menu, X, User, Heart, MessageSquare,
-  LogOut, Plus, Package, ChevronDown, Sparkles, Shield, BarChart3
+  LogOut, Package, ChevronDown, Store, Shield, BarChart3
 } from 'lucide-react'
 import { Button } from '../ui/button'
 import { Avatar, AvatarFallback } from '../ui/avatar'
@@ -63,12 +63,12 @@ export default function Navbar() {
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 group">
             <div className="relative">
-              <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-primary-dark to-violet flex items-center justify-center shadow-glow group-hover:shadow-glow-lg transition-all duration-300">
-                <Sparkles className="h-4 w-4 text-white" />
+              <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-primary-dark to-cyan flex items-center justify-center shadow-glow group-hover:shadow-glow-lg transition-all duration-300">
+                <Store className="h-4 w-4 text-white" />
               </div>
               <div className="absolute inset-0 rounded-lg bg-primary/20 blur-sm group-hover:blur-md transition-all duration-300 -z-10" />
             </div>
-            <span className="font-display font-bold text-lg gradient-text">YADAWY</span>
+            <span className="font-display font-bold text-lg gradient-text">Smart Shop Hub</span>
           </Link>
 
           {/* Desktop Nav */}

@@ -1,4 +1,3 @@
-import { useRef } from 'react'
 import { motion } from 'framer-motion'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { Autoplay, EffectFade, Pagination, Navigation } from 'swiper/modules'
@@ -9,50 +8,50 @@ import { Button } from '../ui/button'
 const slides = [
   {
     id: 1,
-    image: 'https://images.unsplash.com/photo-1561214115-6d2f1b0609fa?auto=format&fit=crop&w=1920&q=80',
-    tag: 'Art Marketplace',
-    title: 'Discover & Collect\nUnique Artworks',
-    subtitle: 'Connect with talented artists worldwide. Buy original paintings, digital art, sculptures, and more — all in one vibrant gallery.',
-    cta: { label: 'Browse Artworks', to: '/products' },
-    ctaSecondary: { label: 'Sell Your Art', to: '/sell' },
-    accent: 'from-primary-dark to-violet',
+    image: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1920&q=80',
+    tag: 'Everything in One Place',
+    title: 'Shop Smarter,\nLive Better',
+    subtitle: 'Discover thousands of products across every category — electronics, fashion, home goods, and more. All at unbeatable prices.',
+    cta: { label: 'Shop Now', to: '/products' },
+    ctaSecondary: { label: 'Start Selling', to: '/sell' },
+    accent: 'from-primary-dark to-cyan',
   },
   {
     id: 2,
-    image: 'https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=1920&q=80',
-    tag: 'Support Artists',
-    title: 'Empower Creators\nDirectly',
-    subtitle: 'Buy directly from artists and help them thrive. Every purchase directly supports the creative community.',
-    cta: { label: 'Find Artists', to: '/products' },
-    ctaSecondary: { label: 'Become a Seller', to: '/sell' },
+    image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1920&q=80',
+    tag: 'Trusted Sellers',
+    title: 'Buy with\nConfidence',
+    subtitle: 'Every seller is verified. Secure checkout, cash on delivery, and buyer protection on every single order.',
+    cta: { label: 'Browse Products', to: '/products' },
+    ctaSecondary: { label: 'View Categories', to: '/categories' },
     accent: 'from-cyan to-primary',
   },
   {
     id: 3,
-    image: 'https://images.unsplash.com/photo-1578321272176-b7bac4c9e90b?auto=format&fit=crop&w=1920&q=80',
-    tag: 'Diverse Collections',
-    title: 'Explore Every\nArt Form',
-    subtitle: 'From traditional paintings to digital creations, sculptures to mixed media — find the perfect piece for your space.',
-    cta: { label: 'Shop All Art', to: '/products' },
-    ctaSecondary: { label: 'List Artwork', to: '/sell' },
-    accent: 'from-violet to-pink-500',
+    image: 'https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=1920&q=80',
+    tag: 'Sell Anything',
+    title: 'Turn Your Items\ninto Cash',
+    subtitle: 'List your products in minutes. Reach thousands of buyers. Grow your business with Smart Shop Hub.',
+    cta: { label: 'Start Selling', to: '/sell' },
+    ctaSecondary: { label: 'How It Works', to: '/#how-it-works' },
+    accent: 'from-violet to-primary',
   },
   {
     id: 4,
-    image: 'https://images.unsplash.com/photo-1577720643272-265f434e8a23?auto=format&fit=crop&w=1920&q=80',
-    tag: 'Global Community',
-    title: 'Join a Passionate\nArt Community',
-    subtitle: 'Connect safely with art lovers. Rate artists, message directly, and build meaningful relationships around art.',
-    cta: { label: 'Join Now', to: '/signup' },
-    ctaSecondary: { label: 'Explore Gallery', to: '/products' },
-    accent: 'from-cyan to-violet',
+    image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1920&q=80',
+    tag: 'Latest Deals',
+    title: 'New Arrivals\nEvery Day',
+    subtitle: 'Fresh products added daily across all categories. Fashion, tech, home, beauty — find what you love.',
+    cta: { label: 'See New Arrivals', to: '/products' },
+    ctaSecondary: { label: 'Join Free', to: '/signup' },
+    accent: 'from-primary to-violet',
   },
 ]
 
 const stats = [
-  { icon: ShoppingBag, value: '500+', label: 'Artworks' },
-  { icon: Users, value: '1,200+', label: 'Artists' },
-  { icon: TrendingUp, value: '98%', label: 'Buyer Satisfaction' },
+  { icon: ShoppingBag, value: '10,000+', label: 'Products' },
+  { icon: Users, value: '5,000+', label: 'Happy Customers' },
+  { icon: TrendingUp, value: '99%', label: 'Satisfaction Rate' },
 ]
 
 export default function HeroSection() {
@@ -70,29 +69,18 @@ export default function HeroSection() {
         {slides.map((slide) => (
           <SwiperSlide key={slide.id}>
             <div className="relative h-full w-full">
-              {/* Background image */}
               <div className="absolute inset-0">
-                <img
-                  src={slide.image}
-                  alt={slide.title}
-                  className="w-full h-full object-cover"
-                />
+                <img src={slide.image} alt={slide.title} className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-r from-bg/95 via-bg/80 to-bg/40" />
                 <div className="absolute inset-0 bg-gradient-to-t from-bg/80 via-transparent to-transparent" />
               </div>
+              <div className="absolute inset-0 grid-bg opacity-20" />
+              <div className="absolute top-1/4 right-1/4 h-64 w-64 rounded-full bg-primary/8 blur-3xl pointer-events-none" />
+              <div className="absolute bottom-1/3 right-1/3 h-48 w-48 rounded-full bg-cyan/6 blur-3xl pointer-events-none" />
 
-              {/* Grid overlay */}
-              <div className="absolute inset-0 grid-bg opacity-30" />
-
-              {/* Floating orbs */}
-              <div className="absolute top-1/4 right-1/4 h-64 w-64 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
-              <div className="absolute bottom-1/3 right-1/3 h-48 w-48 rounded-full bg-cyan/8 blur-3xl pointer-events-none" />
-
-              {/* Content */}
               <div className="relative h-full flex items-center">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
                   <div className="max-w-2xl">
-                    {/* Tag */}
                     <motion.div
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
@@ -105,12 +93,11 @@ export default function HeroSection() {
                       </span>
                     </motion.div>
 
-                    {/* Title */}
                     <motion.h1
                       initial={{ opacity: 0, y: 30 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.3, duration: 0.6 }}
-                      className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl text-text-primary leading-tight mb-6 whitespace-pre-line"
+                      className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl text-text-primary leading-tight mb-6"
                     >
                       {slide.title.split('\n').map((line, i) => (
                         <span key={i} className="block">
@@ -119,17 +106,15 @@ export default function HeroSection() {
                       ))}
                     </motion.h1>
 
-                    {/* Subtitle */}
                     <motion.p
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.4, duration: 0.5 }}
+                      transition={{ delay: 0.4 }}
                       className="text-text-secondary text-lg leading-relaxed mb-8 max-w-xl"
                     >
                       {slide.subtitle}
                     </motion.p>
 
-                    {/* CTAs */}
                     <motion.div
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -143,9 +128,7 @@ export default function HeroSection() {
                         </Link>
                       </Button>
                       <Button size="lg" variant="outline" asChild>
-                        <Link to={slide.ctaSecondary.to}>
-                          {slide.ctaSecondary.label}
-                        </Link>
+                        <Link to={slide.ctaSecondary.to}>{slide.ctaSecondary.label}</Link>
                       </Button>
                     </motion.div>
                   </div>
@@ -156,11 +139,10 @@ export default function HeroSection() {
         ))}
       </Swiper>
 
-      {/* Stats bar */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.7, duration: 0.5 }}
+        transition={{ delay: 0.7 }}
         className="absolute bottom-16 left-0 right-0 z-10 pointer-events-none"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -180,7 +162,6 @@ export default function HeroSection() {
         </div>
       </motion.div>
 
-      {/* Scroll indicator */}
       <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1 pointer-events-none">
         <span className="text-xs text-text-muted uppercase tracking-widest">Scroll</span>
         <motion.div

@@ -1,61 +1,55 @@
 import { motion } from 'framer-motion'
-import { UserPlus, Search, MessageSquare, ShoppingBag } from 'lucide-react'
+import { UserPlus, Search, ShoppingCart, PackageCheck } from 'lucide-react'
 
 const steps = [
   {
     icon: UserPlus,
     step: '01',
     title: 'Create Your Account',
-    desc: 'Sign up as an artist or art collector. Verify your account and complete your profile in minutes.',
+    desc: 'Sign up for free in seconds. Whether you\'re a buyer or seller, getting started takes less than a minute.',
     color: 'text-primary',
     bg: 'bg-primary/10',
     border: 'border-primary/30',
-    glow: 'shadow-[0_0_20px_rgba(99,102,241,0.15)]',
+    glow: 'shadow-[0_0_20px_rgba(59,130,246,0.15)]',
   },
   {
     icon: Search,
     step: '02',
-    title: 'Explore Gallery',
-    desc: 'Browse our curated art collection by category, artist, style, or price. Discover your next favorite piece.',
+    title: 'Browse & Discover',
+    desc: 'Explore thousands of products across dozens of categories. Filter by price, category, or seller rating.',
     color: 'text-cyan',
     bg: 'bg-cyan/10',
     border: 'border-cyan/30',
-    glow: 'shadow-[0_0_20px_rgba(34,211,238,0.15)]',
+    glow: 'shadow-[0_0_20px_rgba(14,165,233,0.15)]',
   },
   {
-    icon: MessageSquare,
+    icon: ShoppingCart,
     step: '03',
-    title: 'Connect with Artists',
-    desc: 'Chat directly with artists. Ask about commissions, availability, techniques, or negotiate custom pieces.',
+    title: 'Place Your Order',
+    desc: 'Add items to your cart, enter your shipping address, and choose Cash on Delivery. Simple and secure.',
     color: 'text-violet',
     bg: 'bg-violet/10',
     border: 'border-violet/30',
-    glow: 'shadow-[0_0_20px_rgba(167,139,250,0.15)]',
+    glow: 'shadow-[0_0_20px_rgba(139,92,246,0.15)]',
   },
   {
-    icon: ShoppingBag,
+    icon: PackageCheck,
     step: '04',
-    title: 'Collect & Support',
-    desc: 'Complete your purchase securely. Your money directly supports artists. Leave reviews to build our community.',
-    color: 'text-pink-400',
-    bg: 'bg-pink-500/10',
-    border: 'border-pink-500/30',
-    glow: 'shadow-[0_0_20px_rgba(236,72,153,0.15)]',
+    title: 'Receive & Enjoy',
+    desc: 'Your order is delivered to your door. Pay on delivery, inspect your item, and leave a review.',
+    color: 'text-emerald-400',
+    bg: 'bg-emerald-500/10',
+    border: 'border-emerald-500/30',
+    glow: 'shadow-[0_0_20px_rgba(52,211,153,0.15)]',
   },
 ]
 
 export default function HowItWorks() {
   return (
-    <section className="py-20 relative overflow-hidden">
+    <section id="how-it-works" className="py-20 relative overflow-hidden">
       <div className="absolute inset-0 grid-bg opacity-30" />
 
-      {/* Connecting line */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 hidden lg:block">
-        <div className="h-px w-[800px] bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
-      </div>
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
         <div className="text-center mb-16">
           <motion.div
             initial={{ opacity: 0, y: -10 }}
@@ -63,9 +57,9 @@ export default function HowItWorks() {
             viewport={{ once: true }}
             className="inline-flex items-center gap-2 mb-4"
           >
-            <div className="h-px w-8 bg-gradient-to-r from-transparent to-violet" />
-            <span className="text-xs font-semibold text-violet uppercase tracking-widest">How It Works</span>
-            <div className="h-px w-8 bg-gradient-to-l from-transparent to-violet" />
+            <div className="h-px w-8 bg-gradient-to-r from-transparent to-primary" />
+            <span className="text-xs font-semibold text-primary uppercase tracking-widest">How It Works</span>
+            <div className="h-px w-8 bg-gradient-to-l from-transparent to-primary" />
           </motion.div>
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
@@ -73,7 +67,7 @@ export default function HowItWorks() {
             viewport={{ once: true }}
             className="font-display font-bold text-3xl sm:text-4xl text-text-primary"
           >
-            Collecting Art Made <span className="gradient-text">Easy</span>
+            Shopping Made <span className="gradient-text">Easy</span>
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 10 }}
@@ -82,11 +76,10 @@ export default function HowItWorks() {
             transition={{ delay: 0.1 }}
             className="mt-4 text-text-secondary max-w-xl mx-auto"
           >
-            Four simple steps to discover amazing artworks and support talented artists.
+            Four simple steps to find amazing products and get them delivered to your door.
           </motion.p>
         </div>
 
-        {/* Steps */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {steps.map(({ icon: Icon, step, title, desc, color, bg, border, glow }, i) => (
             <motion.div
@@ -98,16 +91,12 @@ export default function HowItWorks() {
               className="relative group"
             >
               <div className={`glass-card rounded-2xl p-6 h-full border ${border} ${glow} transition-all duration-300`}>
-                {/* Step number */}
                 <div className="absolute -top-3 -right-3 h-8 w-8 rounded-full bg-bg-surface border border-border flex items-center justify-center">
                   <span className="text-xs font-bold text-text-muted">{step}</span>
                 </div>
-
-                {/* Icon */}
                 <div className={`h-12 w-12 rounded-2xl ${bg} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
                   <Icon className={`h-6 w-6 ${color}`} />
                 </div>
-
                 <h3 className="font-display font-semibold text-text-primary mb-2">{title}</h3>
                 <p className="text-sm text-text-secondary leading-relaxed">{desc}</p>
               </div>

@@ -1,7 +1,7 @@
 /**
  * Main entry: starts Express, connects routes, serves Swagger UI at /api-docs.
  */
-require("dotenv").config();
+require("dotenv").config({ override: true }); // override system env vars so .env always wins
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
@@ -17,6 +17,7 @@ const favoriteRoutes = require("./routes/favoriteRoutes");
 const orderRoutes = require("./routes/orderRoutes");
 const uploadRoutes = require("./routes/uploadRoutes");
 const statsRoutes = require("./routes/statsRoutes");
+const chatRoutes = require("./routes/chatRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -51,6 +52,7 @@ app.use("/api/ratings", ratingRoutes);
 app.use("/api/favorites", favoriteRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/stats", statsRoutes);
+app.use("/api/chat", chatRoutes);
 app.use("/api", uploadRoutes);
 
 setupSwagger(app);

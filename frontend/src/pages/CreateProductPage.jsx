@@ -151,7 +151,7 @@ export default function CreateProductPage() {
             </h1>
           </div>
           <p className="text-text-secondary ml-13">
-            {isEdit ? 'Update your artwork details' : 'Fill in the details to list your artwork on YADAWY'}
+            {isEdit ? 'Update your product details' : 'Fill in the details to list your product on Smart Shop Hub'}
           </p>
         </div>
 

@@ -20,7 +20,7 @@ import toast from 'react-hot-toast'
 
 const MENU_ITEMS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { id: 'products', label: 'My Artworks', icon: Package },
+  { id: 'products', label: 'My Products', icon: Package },
   { id: 'orders', label: 'Sales Orders', icon: ShoppingCart },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
 ]
@@ -62,7 +62,7 @@ function OverviewTab({ stats, analytics, orders }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           icon={Package}
-          label="Total Artworks"
+          label="Total Products"
           value={stats.totalProducts}
           sub={`${stats.activeProducts} active`}
           color={{ bg: 'bg-primary/10', icon: 'text-primary', border: 'border-primary/20' }}
@@ -248,7 +248,7 @@ function ProductsTab({ products, onDelete }) {
             className="gap-2 whitespace-nowrap"
           >
             <Plus className="h-4 w-4" />
-            Add Artwork
+            Add Product
           </Button>
         </div>
       </div>
@@ -574,7 +574,7 @@ function AnalyticsTab({ stats, orders, analytics }) {
       <motion.div className="glass-card rounded-2xl p-6 border border-primary/20">
         <h3 className="font-display font-semibold text-text-primary mb-6 flex items-center gap-2">
           <TrendingUp className="h-5 w-5 text-primary" />
-          Top Performing Artworks
+          Top Performing Products
         </h3>
         {topProducts.length === 0 ? (
           <p className="text-text-muted text-sm text-center py-4">No sales data yet</p>
@@ -682,7 +682,7 @@ export default function ArtWorkerDashboard() {
       try {
         await productsApi.delete(productId)
         setProducts(products.filter(p => p.id !== productId))
-        toast.success('Artwork deleted successfully')
+        toast.success('Product deleted successfully')
       } catch (err) {
         toast.error(err.response?.data?.message || 'Failed to delete artwork')
       }

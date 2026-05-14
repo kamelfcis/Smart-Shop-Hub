@@ -6,32 +6,36 @@ export default {
     extend: {
       colors: {
         bg: {
-          DEFAULT: '#030712',
-          surface: '#0d1117',
-          elevated: '#161b27',
-          card: '#1a2030',
+          DEFAULT: '#030B18',
+          surface: '#0A1628',
+          elevated: '#0F1E35',
+          card: '#152240',
         },
         primary: {
-          DEFAULT: '#818cf8',
-          dark: '#6366f1',
-          light: '#a5b4fc',
-          glow: 'rgba(99,102,241,0.4)',
+          DEFAULT: '#3B82F6',
+          dark: '#2563EB',
+          light: '#60A5FA',
+          glow: 'rgba(59,130,246,0.4)',
         },
         cyan: {
-          DEFAULT: '#22d3ee',
-          glow: 'rgba(34,211,238,0.4)',
+          DEFAULT: '#0EA5E9',
+          glow: 'rgba(14,165,233,0.4)',
         },
         violet: {
-          DEFAULT: '#a78bfa',
-          glow: 'rgba(167,139,250,0.4)',
+          DEFAULT: '#8B5CF6',
+          glow: 'rgba(139,92,246,0.4)',
+        },
+        amber: {
+          DEFAULT: '#F59E0B',
+          glow: 'rgba(245,158,11,0.4)',
         },
         border: {
-          DEFAULT: 'rgba(129,140,248,0.15)',
-          bright: 'rgba(129,140,248,0.4)',
+          DEFAULT: 'rgba(59,130,246,0.18)',
+          bright: 'rgba(59,130,246,0.45)',
         },
         text: {
-          primary: '#f1f5f9',
-          secondary: '#94a3b8',
+          primary: '#F0F6FF',
+          secondary: '#94A3B8',
           muted: '#475569',
         },
       },
@@ -40,9 +44,9 @@ export default {
         display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
       },
       backgroundImage: {
-        'cyber-grid': 'linear-gradient(rgba(99,102,241,0.04) 1px, transparent 1px), linear-gradient(to right, rgba(99,102,241,0.04) 1px, transparent 1px)',
+        'cyber-grid': 'linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px), linear-gradient(to right, rgba(59,130,246,0.04) 1px, transparent 1px)',
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'hero-gradient': 'linear-gradient(135deg, #030712 0%, #0d1117 50%, #0a0d1a 100%)',
+        'hero-gradient': 'linear-gradient(135deg, #030B18 0%, #0A1628 50%, #030f22 100%)',
       },
       backgroundSize: {
         'grid': '40px 40px',
@@ -64,8 +68,8 @@ export default {
           '50%': { transform: 'translateY(-12px)' },
         },
         'glow-pulse': {
-          '0%, 100%': { boxShadow: '0 0 10px rgba(99,102,241,0.2), 0 0 20px rgba(99,102,241,0.1)' },
-          '50%': { boxShadow: '0 0 20px rgba(99,102,241,0.5), 0 0 40px rgba(99,102,241,0.2), 0 0 60px rgba(99,102,241,0.1)' },
+          '0%, 100%': { boxShadow: '0 0 10px rgba(59,130,246,0.2), 0 0 20px rgba(59,130,246,0.1)' },
+          '50%': { boxShadow: '0 0 20px rgba(59,130,246,0.5), 0 0 40px rgba(59,130,246,0.2), 0 0 60px rgba(59,130,246,0.1)' },
         },
         shimmer: {
           '0%': { backgroundPosition: '-200% center' },
@@ -84,8 +88,8 @@ export default {
           '100%': { transform: 'translateY(0)', opacity: '1' },
         },
         'border-glow': {
-          '0%': { borderColor: 'rgba(99,102,241,0.2)' },
-          '100%': { borderColor: 'rgba(99,102,241,0.6)' },
+          '0%': { borderColor: 'rgba(59,130,246,0.2)' },
+          '100%': { borderColor: 'rgba(59,130,246,0.6)' },
         },
         'particle-float': {
           '0%, 100%': { transform: 'translate(0, 0) rotate(0deg)', opacity: '0.3' },
@@ -94,12 +98,12 @@ export default {
         },
       },
       boxShadow: {
-        'glow': '0 0 20px rgba(99,102,241,0.3)',
-        'glow-lg': '0 0 40px rgba(99,102,241,0.3), 0 0 80px rgba(99,102,241,0.1)',
-        'glow-cyan': '0 0 20px rgba(34,211,238,0.3)',
-        'glow-violet': '0 0 20px rgba(167,139,250,0.3)',
+        'glow': '0 0 20px rgba(59,130,246,0.3)',
+        'glow-lg': '0 0 40px rgba(59,130,246,0.3), 0 0 80px rgba(59,130,246,0.1)',
+        'glow-cyan': '0 0 20px rgba(14,165,233,0.3)',
+        'glow-violet': '0 0 20px rgba(139,92,246,0.3)',
         'card': '0 4px 24px rgba(0,0,0,0.4)',
-        'card-hover': '0 8px 40px rgba(0,0,0,0.6), 0 0 20px rgba(99,102,241,0.2)',
+        'card-hover': '0 8px 40px rgba(0,0,0,0.6), 0 0 20px rgba(59,130,246,0.2)',
       },
     },
   },

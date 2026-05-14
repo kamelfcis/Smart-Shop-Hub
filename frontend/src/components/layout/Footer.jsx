@@ -1,21 +1,20 @@
 import { Link } from 'react-router-dom'
-import { Sparkles, Github, Twitter, Mail, Heart } from 'lucide-react'
+import { Store, Github, Twitter, Mail, Heart } from 'lucide-react'
 
 export default function Footer() {
   return (
     <footer className="border-t border-border bg-bg-surface">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          {/* Brand */}
           <div className="md:col-span-2">
             <div className="flex items-center gap-2 mb-4">
-              <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-primary-dark to-violet flex items-center justify-center shadow-glow">
-                <Sparkles className="h-4 w-4 text-white" />
+              <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-primary-dark to-cyan flex items-center justify-center shadow-glow">
+                <Store className="h-4 w-4 text-white" />
               </div>
-              <span className="font-display font-bold text-lg gradient-text">YADAWY</span>
+              <span className="font-display font-bold text-lg gradient-text">Smart Shop Hub</span>
             </div>
             <p className="text-text-muted text-sm leading-relaxed max-w-xs">
-              The premier art marketplace. Connect with talented artists and discover unique artworks. Buy, sell, and collect art from passionate creators.
+              Egypt's trusted general marketplace. Buy and sell anything — electronics, fashion, home goods, and more. Secure. Simple. Smart.
             </p>
             <div className="flex items-center gap-3 mt-6">
               {[
@@ -34,14 +33,13 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Links */}
           <div>
-            <h3 className="text-xs font-semibold text-text-muted uppercase tracking-widest mb-4">Art Gallery</h3>
+            <h3 className="text-xs font-semibold text-text-muted uppercase tracking-widest mb-4">Shop</h3>
             <ul className="space-y-2.5">
               {[
-                { label: 'Browse Artworks', to: '/products' },
-                { label: 'Art Categories', to: '/categories' },
-                { label: 'Sell Artwork', to: '/sell' },
+                { label: 'Browse Products', to: '/products' },
+                { label: 'All Categories', to: '/categories' },
+                { label: 'Start Selling', to: '/sell' },
                 { label: 'My Favorites', to: '/favorites' },
               ].map(({ label, to }) => (
                 <li key={to}>
@@ -60,7 +58,7 @@ export default function Footer() {
                 { label: 'Sign Up', to: '/signup' },
                 { label: 'Log In', to: '/login' },
                 { label: 'My Profile', to: '/profile' },
-                { label: 'Messages', to: '/messages' },
+                { label: 'My Orders', to: '/orders' },
               ].map(({ label, to }) => (
                 <li key={to}>
                   <Link to={to} className="text-sm text-text-secondary hover:text-primary transition-colors">
@@ -74,8 +72,8 @@ export default function Footer() {
 
         <div className="mt-10 pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-text-muted">
-            © {new Date().getFullYear()} YADAWY. Celebrating artists and art lovers with{' '}
-            <Heart className="inline h-3 w-3 text-red-400 fill-current" />.
+            © {new Date().getFullYear()} Smart Shop Hub. Built with{' '}
+            <Heart className="inline h-3 w-3 text-red-400 fill-current" /> for shoppers everywhere.
           </p>
           <p className="text-xs text-text-muted">
             A Graduation Project 2025

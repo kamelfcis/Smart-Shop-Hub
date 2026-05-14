@@ -90,4 +90,10 @@ export const statsApi = {
   get: () => api.get('/stats'),
 }
 
+// AI Chatbot
+export const chatApi = {
+  send: (message, history = []) =>
+    api.post('/chat', { message, history }),
+}
+
 export default api

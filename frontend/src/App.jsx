@@ -2,10 +2,11 @@ import { Routes, Route, useLocation } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import { Toaster } from 'react-hot-toast'
 
-import { AuthProvider, useAuth } from './context/AuthContext'
+import { useAuth } from './context/AuthContext'
 import ProtectedRoute from './components/shared/ProtectedRoute'
 import Navbar from './components/layout/Navbar'
 import Footer from './components/layout/Footer'
+import ChatBot from './components/shared/ChatBot'
 import { isAdmin } from './lib/config'
 
 import LandingPage from './pages/LandingPage'
@@ -49,8 +50,7 @@ export default function App() {
   const showFooter = !NO_FOOTER.includes(location.pathname)
 
   return (
-    <AuthProvider>
-      <div className="min-h-screen bg-bg text-text-primary">
+    <div className="min-h-screen bg-bg text-text-primary">
         {showNav && <Navbar />}
 
         <AnimatePresence mode="wait">
@@ -91,25 +91,29 @@ export default function App() {
 
         {showFooter && <Footer />}
 
+        {/* AI Floating Chatbot — hidden on login/signup/messages pages */}
+        {!NO_NAV.includes(location.pathname) && location.pathname !== '/messages' && (
+          <ChatBot />
+        )}
+
         <Toaster
           position="bottom-right"
           toastOptions={{
             style: {
-              background: '#1a2030',
-              color: '#f1f5f9',
-              border: '1px solid rgba(129, 140, 248, 0.2)',
+              background: '#0F1E35',
+              color: '#F0F6FF',
+              border: '1px solid rgba(59, 130, 246, 0.2)',
               borderRadius: '12px',
               fontSize: '14px',
             },
             success: {
-              iconTheme: { primary: '#22d3ee', secondary: '#030712' },
+              iconTheme: { primary: '#0EA5E9', secondary: '#030B18' },
             },
             error: {
               iconTheme: { primary: '#f87171', secondary: '#030712' },
             },
           }}
         />
-      </div>
-    </AuthProvider>
+    </div>
   )
 }

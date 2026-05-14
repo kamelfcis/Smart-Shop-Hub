@@ -1,6 +1,6 @@
 import { motion, useInView } from 'framer-motion'
 import { useRef, useEffect, useState } from 'react'
-import { ShoppingBag, Users, Star, Palette } from 'lucide-react'
+import { ShoppingBag, Users, Star, Store } from 'lucide-react'
 import { statsApi } from '../../services/api'
 
 function CountUp({ end, duration = 2 }) {
@@ -37,21 +37,21 @@ export default function StatsSection() {
       icon: ShoppingBag,
       value: stats?.total_products ?? 0,
       suffix: '+',
-      label: 'Artworks Listed',
+      label: 'Products Listed',
       color: 'from-primary-dark to-primary',
     },
     {
-      icon: Palette,
+      icon: Store,
       value: stats?.total_artists ?? 0,
       suffix: '+',
-      label: 'Active Artists',
+      label: 'Active Sellers',
       color: 'from-cyan to-primary',
     },
     {
       icon: Users,
       value: stats?.total_customers ?? 0,
       suffix: '+',
-      label: 'Art Collectors',
+      label: 'Happy Shoppers',
       color: 'from-violet to-primary',
     },
     {
@@ -59,7 +59,7 @@ export default function StatsSection() {
       value: stats?.total_ratings ?? 0,
       suffix: '+',
       label: 'Customer Reviews',
-      color: 'from-pink-500 to-violet',
+      color: 'from-amber to-violet',
     },
   ]
 

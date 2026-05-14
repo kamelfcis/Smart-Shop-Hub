@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Eye, EyeOff, UserPlus, Sparkles, ArrowLeft, CheckCircle, Palette, ShoppingBag } from 'lucide-react'
+import { Eye, EyeOff, UserPlus, Store, ArrowLeft, CheckCircle, Tag, ShoppingBag } from 'lucide-react'
 import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
 import { Label } from '../components/ui/label'
 import { useAuth } from '../context/AuthContext'
 import toast from 'react-hot-toast'
 
-const RIGHT_IMAGE = 'https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=900&q=80'
+const RIGHT_IMAGE = 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80'
 
 export default function SignupPage() {
   const { signup } = useAuth()
@@ -46,7 +46,7 @@ export default function SignupPage() {
       }
       const user = await signup(signupData)
       const roleText = form.role === 'artist' ? 'artist' : 'customer'
-      toast.success(`Welcome to YADAWY 🎨 You're registered as a ${roleText}!`)
+      toast.success(`Welcome to Smart Shop Hub! You're registered as a ${roleText}!`)
       const redirectPath = user?.role === 'artist' ? '/dashboard' : '/'
       navigate(redirectPath)
     } catch (err) {
@@ -78,10 +78,10 @@ export default function SignupPage() {
 
           {/* Mobile logo */}
           <div className="lg:hidden flex items-center gap-2 mb-8">
-            <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-primary-dark to-violet shadow-glow flex items-center justify-center">
-              <Sparkles className="h-4 w-4 text-white" />
+            <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-primary-dark to-cyan shadow-glow flex items-center justify-center">
+              <Store className="h-4 w-4 text-white" />
             </div>
-            <span className="font-display font-bold text-lg gradient-text">YADAWY</span>
+            <span className="font-display font-bold text-lg gradient-text">Smart Shop Hub</span>
           </div>
 
           <div className="mb-8">
@@ -135,7 +135,7 @@ export default function SignupPage() {
                 >
                   <ShoppingBag className="h-5 w-5" />
                   <span className="text-sm font-medium">Customer</span>
-                  <span className="text-xs opacity-70">Buy artwork</span>
+                  <span className="text-xs opacity-70">Buy products</span>
                 </motion.button>
 
                 <motion.button
@@ -149,9 +149,9 @@ export default function SignupPage() {
                       : 'border-border hover:border-primary/40 text-text-secondary'
                   }`}
                 >
-                  <Palette className="h-5 w-5" />
-                  <span className="text-sm font-medium">Art Worker</span>
-                  <span className="text-xs opacity-70">Sell artwork</span>
+                  <Tag className="h-5 w-5" />
+                  <span className="text-sm font-medium">Seller</span>
+                  <span className="text-xs opacity-70">Sell products</span>
                 </motion.button>
               </div>
             </div>
@@ -273,10 +273,10 @@ export default function SignupPage() {
 
         <div className="relative flex flex-col justify-between p-12 w-full">
           <Link to="/" className="flex items-center gap-2 self-end">
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-primary-dark to-violet shadow-glow flex items-center justify-center">
-              <Sparkles className="h-5 w-5 text-white" />
+            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-primary-dark to-cyan shadow-glow flex items-center justify-center">
+              <Store className="h-5 w-5 text-white" />
             </div>
-            <span className="font-display font-bold text-xl gradient-text">YADAWY</span>
+            <span className="font-display font-bold text-xl gradient-text">Smart Shop Hub</span>
           </Link>
 
           <div>
@@ -286,7 +286,7 @@ export default function SignupPage() {
               transition={{ delay: 0.3 }}
               className="font-display font-bold text-4xl text-white leading-tight mb-4"
             >
-              Join the art revolution
+              Your marketplace, your rules
             </motion.h2>
             <motion.p
               initial={{ opacity: 0 }}
@@ -294,7 +294,7 @@ export default function SignupPage() {
               transition={{ delay: 0.4 }}
               className="text-white/70 text-lg mb-8"
             >
-              Free forever. No hidden fees. Start collecting and sharing art today.
+              Free to join. No listing fees. Start buying or selling products today.
             </motion.p>
 
             <motion.div
@@ -304,10 +304,10 @@ export default function SignupPage() {
               className="space-y-3"
             >
               {[
-                'List your artwork for free',
-                'Connect with art enthusiasts worldwide',
-                'Safe and secure transactions',
-                'Real-time messaging with collectors',
+                'List any product for free',
+                'Reach thousands of shoppers',
+                'Cash on delivery available',
+                'Real-time messaging with buyers',
               ].map((item, i) => (
                 <div key={i} className="flex items-center gap-3 text-white/80 text-sm">
                   <CheckCircle className="h-4 w-4 text-emerald-400 shrink-0" />
@@ -319,7 +319,7 @@ export default function SignupPage() {
 
           <div className="flex items-center gap-3">
             <div className="h-px flex-1 bg-white/10" />
-            <span className="text-white/40 text-xs">YADAWY © 2025</span>
+            <span className="text-white/40 text-xs">Smart Shop Hub © 2025</span>
           </div>
         </div>
       </motion.div>
